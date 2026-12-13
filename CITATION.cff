@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite it as below."
+title: "hrp-quintics: data, scripts and Lean formalisation for the height reducing property of expanding quintics"
+authors:
+  - family-names: Shang
+    given-names: Youyang
+    affiliation: Independent researcher
+license: Apache-2.0
+repository-code: "https://github.com/zbq610610/hrp-quintics"

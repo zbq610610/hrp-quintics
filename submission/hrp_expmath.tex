@@ -1,27 +1,34 @@
-\documentclass[11pt]{amsart}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,longtable}
+\documentclass{interact}
+\usepackage{amsmath,amssymb,booktabs,longtable}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{conjecture}[theorem]{Conjecture}
-\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
-\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 \newcommand{\Z}{\mathbb{Z}}\newcommand{\R}{\mathbb{R}}\newcommand{\C}{\mathbb{C}}
 \newcommand{\coef}{\operatorname{coef}}
-\title[Height reduction for expanding quintics]{Finite multiplier sets, cyclotomic degenerations and the height reducing property of expanding polynomials of degree five}
-\author{Youyang Shang}
-\address{Independent researcher}
-\date{\today}
-\keywords{height reducing property; expanding polynomial; self-affine tile; connectedness; computer-assisted proof; formal verification}
-\subjclass[2020]{Primary 11C08; Secondary 28A80, 52C22, 68V15}
 \begin{document}
+\articletype{ARTICLE}
+\title{Finite multiplier sets, cyclotomic degenerations and the height reducing property of expanding polynomials of degree five}
+\author{\name{Youyang Shang\thanks{CONTACT Youyang Shang. Email: \texttt{[corresponding author email]}}}
+\affil{Independent researcher}}
+\maketitle
 \begin{abstract}
 A monic expanding polynomial $f\in\Z[x]$ with $|f(0)|=q$ has the height reducing property (HRP) if some $g\in\Z[x]$ makes $gf$ monic with constant term $\pm q$ and all other coefficients in $[-(q-1),q-1]$. By Kirat and Lau, HRP of the characteristic polynomial makes the self-affine tile with a consecutive collinear digit set connected. HRP is known for degree $\le4$ and conjectured in general. We reduce HRP in fixed degree to a finite multiplier set, a semi-algebraic covering problem, and finitely many degenerate directions handled by integrality arguments. This gives a uniform computer-assisted proof for degrees $3$ and $4$. For degree $5$ we give a $44$-element multiplier set, verify it for $q\le12$, and prove the covering away from, and along most of, the degenerate directions, which are all governed by cyclotomic polynomials; the remaining cases are listed explicitly. Certificates for $q\le8$, a coefficient bound for expanding polynomials and the key algebraic lemmas are checked in Lean~4 with Mathlib.
 \end{abstract}
-
-\maketitle
-\tableofcontents
+\begin{keywords}
+height reducing property; expanding polynomial; self-affine tile; connectedness; computer-assisted proof; formal verification
+\end{keywords}
+\begin{amscode}
+Primary 11C08; Secondary 28A80, 52C22, 68V15
+\end{amscode}
+\noindent\textbf{Word count:} approximately 6700 words (including appendix and references).
 \section{Introduction}
 Let $A\in M_d(\Z)$ be expanding (all eigenvalues of modulus $>1$) with $|\det A|=q\ge2$, and let $D=\{0,v,2v,\dots,(q-1)v\}$ with $v\in\Z^d\setminus\{0\}$ be a \emph{consecutive collinear} (CC) digit set. The attractor $T=T(A,D)$ of the IFS $\{A^{-1}(x+d)\}_{d\in D}$ satisfies $AT=T+D$; when $\{v,Av,\dots,A^{d-1}v\}$ is a basis it is a self-affine tile. Connectedness of such tiles has been studied by Kirat and Lau~\cite{KL}, Kirat, Lau and Rao~\cite{KLR}, Akiyama and Gjini~\cite{AG}, and others; see~\cite{Lau} for a survey.
 
@@ -357,7 +364,7 @@ The supplementary material contains:
 \item the Python, z3 and \texttt{mpmath} scripts for the box decomposition, the local analyses and the interval proofs;
 \item the Lean project, which builds with \texttt{lake build}.
 \end{itemize}
-All of it is available at \url{https://github.com/zbq610610/hrp-quintics}.
+All of it is available at \url{https://github.com/zbq610610/hrp-quintics}~\cite{data}.
 
 \section*{Disclosure statement}
 The author reports there are no competing interests to declare.
@@ -376,6 +383,7 @@ The author used Claude Opus~5.5 (Anthropic; model identifier \texttt{claude-opus
 \item How does $|G_d|$ grow with $d$?
 \end{enumerate}
 \appendix
+
 \section{The multiplier set $G_5$}\label{app:G5}
 Up to $x\mapsto(-1)^{\deg g}g(-x)$; coefficients in the supplementary file \texttt{G\_d5f.json}.
 \begin{longtable}{@{}rl@{}}\toprule
@@ -425,17 +433,19 @@ Up to $x\mapsto(-1)^{\deg g}g(-x)$; coefficients in the supplementary file \text
 44 & $\left(x - 1\right) \left(x + 1\right) \left(x^{2} + x + 1\right) \left(x^{4} - x^{2} + 1\right)$ \\
 \bottomrule\end{longtable}
 
+
 \begin{thebibliography}{99}
-\bibitem{AG} S.~Akiyama and N.~Gjini, Connectedness of number theoretical tilings, \emph{Discrete Math.\ Theor.\ Comput.\ Sci.} 7 (2005), 269--312.
-\bibitem{ADJ} S.~Akiyama, P.~Drungilas and J.~Jankauskas, Height reducing problem on algebraic integers, \emph{Funct.\ Approx.\ Comment.\ Math.} 47 (2012), 105--119.
-\bibitem{ATZ} S.~Akiyama, J.~M.~Thuswaldner and T.~Za\"imi, Characterisation of the numbers which satisfy the height reducing property, \emph{Indag.\ Math.} 26 (2015), 24--27.
-\bibitem{AZ} S.~Akiyama and T.~Za\"imi, Comments on the height reducing property, \emph{Cent.\ Eur.\ J.\ Math.} 11 (2013), no.~9, 1616--1627.
-\bibitem{Garsia} A.~M.~Garsia, Arithmetic properties of Bernoulli convolutions, \emph{Trans.\ Amer.\ Math.\ Soc.} 102 (1962), 409--432.
-\bibitem{HKL} X.-G.~He, I.~Kirat and K.-S.~Lau, Height reducing property of polynomials and self-affine tiles, \emph{Geom.\ Dedicata} 152 (2011), 153--164.
-\bibitem{KL} I.~Kirat and K.-S.~Lau, On the connectedness of self-affine tiles, \emph{J.\ London Math.\ Soc.} 62 (2000), 291--304.
-\bibitem{KLR} I.~Kirat, K.-S.~Lau and H.~Rao, Expanding polynomials and connectedness of self-affine tiles, \emph{Discrete Comput.\ Geom.} 31 (2004), 275--286.
-\bibitem{Lau} K.-S.~Lau, Self-affine tiles and connectedness, lecture slides, conference \emph{Fractals09}, TU Graz, 2009, \url{https://www.math.tugraz.at/Fractals09/talks/lau.pdf}.
-\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ Certified Programs and Proofs (CPP 2020)}, 367--381.
-\bibitem{z3} L.~de Moura and N.~Bj{\o}rner, Z3: an efficient SMT solver, in \emph{TACAS 2008}, LNCS 4963, 337--340.
+\bibitem{ADJ} Akiyama, S., Drungilas, P., Jankauskas, J. (2012). Height reducing problem on algebraic integers. \emph{Funct. Approx. Comment. Math.} 47(1): 105--119. DOI: 10.7169/facm/2012.47.1.9
+\bibitem{AG} Akiyama, S., Gjini, N. (2005). Connectedness of number theoretical tilings. \emph{Discrete Math. Theor. Comput. Sci.} 7(1): 269--312.
+\bibitem{ATZ} Akiyama, S., Thuswaldner, J. M., Za\"imi, T. (2015). Characterisation of the numbers which satisfy the height reducing property. \emph{Indag. Math.} 26(1): 24--27.
+\bibitem{AZ} Akiyama, S., Za\"imi, T. (2013). Comments on the height reducing property. \emph{Cent. Eur. J. Math.} 11(9): 1616--1627. DOI: 10.2478/s11533-013-0262-4
+\bibitem{z3} de Moura, L., Bj{\o}rner, N. (2008). Z3: an efficient SMT solver. In: Ramakrishnan, C. R., Rehof, J., eds. \emph{Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2008)}. Lecture Notes in Comput. Sci., Vol. 4963. Berlin, Germany: Springer, pp. 337--340.
+\bibitem{Garsia} Garsia, A. M. (1962). Arithmetic properties of Bernoulli convolutions. \emph{Trans. Amer. Math. Soc.} 102(3): 409--432.
+\bibitem{HKL} He, X.-G., Kirat, I., Lau, K.-S. (2011). Height reducing property of polynomials and self-affine tiles. \emph{Geom. Dedicata} 152(1): 153--164. DOI: 10.1007/s10711-010-9550-3
+\bibitem{KL} Kirat, I., Lau, K.-S. (2000). On the connectedness of self-affine tiles. \emph{J. London Math. Soc.} 62(1): 291--304.
+\bibitem{KLR} Kirat, I., Lau, K.-S., Rao, H. (2004). Expanding polynomials and connectedness of self-affine tiles. \emph{Discrete Comput. Geom.} 31(2): 275--286. DOI: 10.1007/s00454-003-2879-8
+\bibitem{Lau} Lau, K.-S. (2009). Self-affine tiles and connectedness. Lecture slides, Fractals09, TU Graz. Available at: \url{https://www.math.tugraz.at/Fractals09/talks/lau.pdf}
+\bibitem{mathlib} The mathlib Community. (2020). The Lean mathematical library. In: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}. New York, NY: ACM, pp. 367--381. DOI: 10.1145/3372885.3373824
+\bibitem{data} Shang, Y. (2026). hrp-quintics: data, scripts and Lean formalisation. Available at: \url{https://github.com/zbq610610/hrp-quintics}
 \end{thebibliography}
 \end{document}

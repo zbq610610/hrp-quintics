@@ -1,0 +1,7 @@
+{
+  "title": "hrp-quintics: data, scripts and Lean formalisation for the height reducing property of expanding quintics",
+  "creators": [{"name": "Shang, Youyang", "affiliation": "Independent researcher"}],
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "keywords": ["height reducing property", "expanding polynomial", "self-affine tile", "Lean 4", "computer-assisted proof"]
+}
