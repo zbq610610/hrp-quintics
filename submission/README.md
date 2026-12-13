@@ -4,5 +4,4 @@
 - `cover_letter.tex/.pdf`: the cover letter. The suggested reviewers are commented out; please verify them first.
 
 Before submitting:
-- Fill in the corresponding-author email in `\thanks{CONTACT ...}`.
 - Optional: archive this repository on Zenodo to get a DOI (see the main README) and cite it in the data availability statement.
