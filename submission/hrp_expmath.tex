@@ -1,0 +1,441 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,longtable}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\R}{\mathbb{R}}\newcommand{\C}{\mathbb{C}}
+\newcommand{\coef}{\operatorname{coef}}
+\title[Height reduction for expanding quintics]{Finite multiplier sets, cyclotomic degenerations and the height reducing property of expanding polynomials of degree five}
+\author{Youyang Shang}
+\address{Independent researcher}
+\date{\today}
+\keywords{height reducing property; expanding polynomial; self-affine tile; connectedness; computer-assisted proof; formal verification}
+\subjclass[2020]{Primary 11C08; Secondary 28A80, 52C22, 68V15}
+\begin{document}
+\begin{abstract}
+A monic expanding polynomial $f\in\Z[x]$ with $|f(0)|=q$ has the height reducing property (HRP) if some $g\in\Z[x]$ makes $gf$ monic with constant term $\pm q$ and all other coefficients in $[-(q-1),q-1]$. By Kirat and Lau, HRP of the characteristic polynomial makes the self-affine tile with a consecutive collinear digit set connected. HRP is known for degree $\le4$ and conjectured in general. We reduce HRP in fixed degree to a finite multiplier set, a semi-algebraic covering problem, and finitely many degenerate directions handled by integrality arguments. This gives a uniform computer-assisted proof for degrees $3$ and $4$. For degree $5$ we give a $44$-element multiplier set, verify it for $q\le12$, and prove the covering away from, and along most of, the degenerate directions, which are all governed by cyclotomic polynomials; the remaining cases are listed explicitly. Certificates for $q\le8$, a coefficient bound for expanding polynomials and the key algebraic lemmas are checked in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+\section{Introduction}
+Let $A\in M_d(\Z)$ be expanding (all eigenvalues of modulus $>1$) with $|\det A|=q\ge2$, and let $D=\{0,v,2v,\dots,(q-1)v\}$ with $v\in\Z^d\setminus\{0\}$ be a \emph{consecutive collinear} (CC) digit set. The attractor $T=T(A,D)$ of the IFS $\{A^{-1}(x+d)\}_{d\in D}$ satisfies $AT=T+D$; when $\{v,Av,\dots,A^{d-1}v\}$ is a basis it is a self-affine tile. Connectedness of such tiles has been studied by Kirat and Lau~\cite{KL}, Kirat, Lau and Rao~\cite{KLR}, Akiyama and Gjini~\cite{AG}, and others; see~\cite{Lau} for a survey.
+
+\begin{definition}[HRP]
+Let $f\in\Z[x]$ be monic with $q=|f(0)|\ge2$. We say $f$ has the \emph{height reducing property} if there is $g\in\Z[x]$ with
+\[ g(x)f(x)=x^k+b_{k-1}x^{k-1}+\dots+b_1x\pm q,\qquad |b_i|\le q-1\ (1\le i\le k-1). \]
+We then say that $g$ \emph{works for} $f$.
+\end{definition}
+
+\begin{theorem}[Kirat--Lau~\cite{KL}, Proposition~5.3; see also~\cite{KLR}, Theorem~1.1]
+If the characteristic polynomial of $A$ has HRP, then $T(A,D)$ is connected for every CC digit set $D$.
+\end{theorem}
+
+\begin{conjecture}[\cite{KLR,Lau}]\label{conj}
+Every monic expanding $f\in\Z[x]$ has HRP.
+\end{conjecture}
+Garsia~\cite{Garsia} proved the analogous statement with the weaker bound $|b_i|\le q$. Kirat, Lau and Rao proved Conjecture~\ref{conj} for $d\le3$~\cite{KLR}, and Akiyama and Gjini for $d=4$~\cite{AG}. He, Kirat and Lau~\cite{HKL} proved a weaker property for all expanding $f$, in which the leading coefficient of $gf$ is only required to lie in $[1,q-1]$. Beyond degree $4$ the conjecture is stated as open in~\cite{KLR} and in~\cite{Lau}, and we found no later work settling it. A different ``height reducing property'', asking only for \emph{some} finite digit set $F$ with $\Z[\alpha]=F[\alpha]$, has been characterised completely~\cite{AZ,ATZ}; see also~\cite{ADJ}. That property does not control the leading coefficient or the bound $q-1$, so it does not settle Conjecture~\ref{conj}.
+
+\subsection*{Main results}
+Write $\widehat G=G\cup\{(-1)^{\deg g}g(-x):g\in G\}$; since $f(x)\mapsto(-1)^d f(-x)$ preserves expansiveness, $|f(0)|$ and HRP, it suffices to treat $G$ up to this symmetry.
+
+\begin{theorem}\label{thm:d34}
+Let $G_3,G_4$ be the sets of Table~\ref{tab:G}. Every monic expanding $f\in\Z[x]$ of degree $3$ (resp.\ $4$) has HRP with a multiplier in $\widehat G_3$ (resp.\ $\widehat G_4$).
+\end{theorem}
+This recovers the theorems of~\cite{KLR,AG} with one uniform argument and a multiplier set that does not depend on $q$.
+
+\begin{theorem}\label{thm:d5small}
+Let $G_5$ be the $44$-element set of Appendix~\ref{app:G5}. For $q\le12$, every monic expanding quintic with $|f(0)|=q$ has HRP with a multiplier in $\widehat G_5$. For $q\le8$ the $57{,}834$ resulting certificates (together with $116$ for quartics with $q=3$) are checked by the kernel of the Lean proof assistant (Section~\ref{sec:lean}).
+\end{theorem}
+
+\begin{theorem}\label{thm:d5red}
+For $d=5$ and $q\ge Q_1$, the covering problem of Section~\ref{sec:red} reduces to neighbourhoods of three families of \emph{degenerate directions}:
+\begin{itemize}
+\item[(D1)] $f(\pm1)=o(q)$;
+\item[(D2)] four roots tend to the unit circle;
+\item[(D3)] two roots tend to infinity.
+\end{itemize}
+Along (D2), and along (D3) away from the angles $\cos\theta\in\{0,\pm\frac12,\pm1\}$, integrality forces the limiting configuration to be cyclotomic, or keeps the margin away from $1$ (Lemmas~\ref{lem:red}, \ref{lem:K} and~\ref{lem:K2}). In these cases we prove that $\widehat G_5$ covers every expanding quintic in the neighbourhood. This holds up to the explicit constants of Lemma~\ref{lem:K}, and some of the steps use an SMT solver.
+\end{theorem}
+Theorem~\ref{thm:d5red} does \emph{not} yet give a complete proof of Conjecture~\ref{conj} for $d=5$. Section~\ref{sec:status} lists exactly which pieces are still missing:
+\begin{itemize}
+\item a switching estimate at three cyclotomic angles in (D3) and the endpoints $\cos\theta=\pm1$;
+\item part of the reduced problem in (D1);
+\item the explicit constants in Lemma~\ref{lem:K};
+\item checking that the neighbourhoods glue together.
+\end{itemize}
+Several steps also rely on an SMT solver. On all data we have, $\widehat G_5$ works: we found no expanding quintic without HRP, and no expanding quintic that $\widehat G_5$ does not cover.
+
+\begin{conjecture}[finite multiplier conjecture]\label{conj:fin}
+For every $d$ there is a finite set $G_d\subset\Z[x]$ such that every monic expanding $f$ of degree $d$ has HRP with a multiplier in $G_d$.
+\end{conjecture}
+
+\subsection*{Strategy}
+For fixed $g$ the coefficients of $gf$ are linear in the coefficients of $f$ and in $q$, so ``$g$ works for $f$'' is a polyhedron. The expanding condition becomes polynomial after a M\"obius transformation (Section~\ref{sec:red}). Hence HRP with multipliers in $G$ is a semi-algebraic covering statement, which an SMT solver can check on boxes. The difficulty is that $q$ is unbounded: after scaling $t=a/q$ the covering margin tends to $1$ along some directions, and no finite box decomposition closes these. Our main new contribution is to identify these directions and to show that \emph{integrality} of $f$ keeps the margin away from $1$ along them. Three phenomena occur:
+\begin{itemize}
+\item a root tends to $\pm1$: the integer $f(\pm1)$ is small, and a reduction lemma lowers the degree;
+\item roots tend to the unit circle: by Kronecker's theorem the limit must be a product of cyclotomic polynomials, and near each such point a local analysis decides the multiplier;
+\item two roots tend to infinity: the integer $f(1)$ bounds how fast the remaining roots approach the circle.
+\end{itemize}
+\section{Reduction to a semi-algebraic covering problem}\label{sec:red}
+\subsection{Scaling}
+Write $f(x)=x^d+a_{d-1}x^{d-1}+\dots+a_1x+sq$ with $s=\pm1$ and set $t_i=a_i/q$. If $f$ is expanding, then every product of $j$ roots has modulus at most $q$, hence $|t_{d-j}|\le\binom dj$. For fixed $g$ of degree $n$, write $g\cdot f=\sum_m e_m x^m$; then $g$ works for $f$ iff $|e_m|\le q-1$ for $1\le m\le n+d-1$, and $e_0=\pm q$, $e_{n+d}=1$ hold automatically when $g$ is monic with $g(0)=\pm1$. Dividing by $q$,
+\[ \frac{e_m}{q}=\coef_m(g\cdot\phi_t)+\frac{1}{q}\coef_m(g\cdot x^d),\qquad \phi_t(x)=s+t_1x+\dots+t_{d-1}x^{d-1}. \]
+Define the \emph{limit margin} $\mu(t)=\min_{g\in\widehat G}\max_{1\le m\le n+d-1}|\coef_m(g\phi_t)|$.
+
+\begin{lemma}\label{lem:limit}
+Let $K$ be a compact set of $t$ with $\mu\le1-\delta$ on $K$. Then every expanding $f$ with $t\in K$ and $q\ge(1+\max_g\|g\|_\infty)/\delta$ has HRP with a multiplier in $\widehat G$.
+\end{lemma}
+\begin{proof}
+$|e_m|/q\le\mu(t)+\|g\|_\infty/q<1$, and $e_m\in\Z$, so $|e_m|\le q-1$.
+\end{proof}
+
+\subsection{The expanding condition}
+Put $x=(1+v)/(1-v)$, which maps $\operatorname{Re}v>0$ onto $|x|>1$, and $F(v)=(1-v)^df\!\left(\frac{1+v}{1-v}\right)$. Then $f$ is expanding iff $F(-v)$, normalised to a positive leading coefficient, is Hurwitz stable, i.e.\ its coefficients and its Hurwitz determinants $\Delta_1,\dots,\Delta_d$ are positive. The determinant $\Delta_k$ has degree $k$ in $(a,q)$, compared with $2^{d-1}$ for the Schur--Cohn conditions; this is what makes the nonlinear reasoning feasible. We also add the cheap necessary conditions $sf(r)>0$ for $r\in\{0,\pm(1-2^{-j})\}$.
+
+\subsection{The covering statement}
+For a box $B$ in $t$-space and $Q_0\ge2$ consider
+\[ \Phi_B:\quad q\ge Q_0,\ a/q\in B,\ \text{Hurwitz}(f),\ \bigwedge_{g\in\widehat G}\neg(g\text{ works for }f). \]
+We always solve the \emph{real relaxation} of $\Phi_B$ (all variables real, integrality added only as valid disjunctions such as $k=0\vee k\ge1$). Unsatisfiability of the relaxation implies unsatisfiability over the integers. If $\Phi_B$ is unsatisfiable for all boxes of a cover of $\prod_j[-\binom dj,\binom dj]$ and HRP is verified exhaustively for $q<Q_0$, then every expanding $f$ of degree $d$ has HRP.
+
+\section{Algorithm and reliability}\label{sec:alg}
+\begin{enumerate}
+\item \emph{Small $q$.} Breadth-first search in $\Z[x]/(f)$ from $1$ with steps $s\mapsto xs-b$, $|b|\le q-1$. The state space is finite by the bound $|\sigma(s)|\le q/(|\sigma\alpha|-1)$ over the embeddings $\sigma$, so a failure would prove that $f$ lacks HRP, and a success gives an exact integer certificate $gf=h$.
+\item \emph{Multiplier selection.} Multipliers are chosen per box by sampling, then refined by counterexample-guided search: each real model of $\Phi_B$ is either a genuine counterexample or covered by some $g$, which is added to the constraint set of the box. New multipliers that are needed are found by an integer search for $g$ with $gf$ of small height.
+\item \emph{Adaptive bisection.} Boxes on which the solver times out are bisected, with case splits on small integers such as $sf(\pm1)$.
+\item \emph{Hybrid interval proof.} For $q\ge200$, boxes are first attacked by interval arithmetic: either some $g$ covers the whole box including the $O(1/q)$ terms (Lemma~\ref{lem:limit}), or the box contains no expanding polynomial, which we certify by Rouch\'e's theorem on a circle centred at $0$ or at an interior root of $\phi_t$. Only the remaining boxes go to the SMT solver.
+\end{enumerate}
+\paragraph{Reliability.} SMT verdicts come from z3~\cite{z3} (QF\_NRA). All UNSAT queries can be dumped in SMT-LIB form and re-checked with cvc5; so far the degree-$3$ proof and 179 of the 219 queries of Section~\ref{sec:A3} were confirmed independently, and no query has been contradicted. For degree $4$, cvc5 times out on the large disjunctions over all $48$ multipliers; splitting each box into single-multiplier conjunctions is planned. Interval computations use \texttt{mpmath} interval arithmetic with outward rounding. The exhaustive certificates are checked in Lean~4 (Section~\ref{sec:lean}).
+
+\section{Degrees three and four}\label{sec:d34}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}ll@{}}\toprule
+$G_3$ & $1,\ x\pm1,\ x^2-x+1,\ (x-1)^2,\ x^2+x+1,\ (x-1)(x^2-x+1)$\\
+$G_4$ & 24 multipliers of degree $\le5$, listed in the supplementary file \texttt{G\_d4.json}\\\bottomrule
+\end{tabular}
+\caption{Multiplier sets (up to $x\mapsto-x$).}\label{tab:G}
+\end{table}
+\begin{proof}[Proof of Theorem~\ref{thm:d34}]
+For $d=3$, $Q_0=9$; the two boxes ($s=\pm1$) covering the whole parameter space are unsatisfiable (z3 under $3$\,s, confirmed by cvc5), and the $q\le8$ part is exhaustive. For $d=4$, $Q_0=11$; $17$ boxes cover the parameter space and are unsatisfiable (z3), and $15{,}613$ polynomials with $q\le10$ (up to $x\mapsto-x$) are checked exhaustively.
+\end{proof}
+In degrees $3$ and $4$ the solver closes the corners without any of the integrality lemmas below: there the degenerate directions have small enough dimension that the real relaxation already excludes them for $q\ge Q_0$.
+\section{Degree five: the multiplier set and the generic region}\label{sec:deg}
+\subsection{The multiplier set}
+$G_5$ (Appendix~\ref{app:G5}) has $44$ elements up to $x\mapsto -x$, of degree at most $11$. All of them are products of cyclotomic polynomials and a few non-cyclotomic factors such as $x^3-x^2+1$ and $x^5-x^4+x^3-x+1$. The set grew in stages, and every enlargement was forced by a predicted family of expanding quintics that the previous set did not cover. All of these families turned out to have HRP:
+\begin{itemize}
+\item two pairs of roots near $e^{\pm i\pi/5}$ or $e^{\pm4i\pi/5}$ ($176$ examples with $300\le q\le2\cdot10^5$), which need multipliers of degree $8$ or $10$;
+\item the corner $a_4\approx q$ with $p_3\in(3,4)$ (Section~\ref{sec:corner}), which needs a multiplier with second coefficient $-4$, namely $(x-1)^3(x^2+1)(x^2-x+1)^2(x^2+x+1)$;
+\item the point $\Phi_4^2$, which needs two tangential multipliers of degree $8$.
+\end{itemize}
+
+\subsection{Evidence}
+We found no counterexample in:
+\begin{itemize}
+\item an exhaustive search for $q\le12$ (about $4.1\times10^5$ polynomials up to symmetry, all certified);
+\item a full enumeration of the boxes that were open at $q=13,23,41$ ($2.05\times10^7$ expanding polynomials);
+\item random sampling at $q=199,997,4999$;
+\item targeted sampling near every degenerate direction, with $q$ up to $10^8$ (several million polynomials).
+\end{itemize}
+Apparent failures were traced in every case to floating-point root finding: the polynomial was divisible by a cyclotomic polynomial and hence not expanding, which an exact divisibility test confirms.
+
+\subsection{Generic region}
+Two kinds of points are proved by the methods of Section~\ref{sec:alg}: the scaled coefficient vectors whose limit polynomial $\phi_t$ has no root on the unit circle, and those where it has a single pair of roots on the circle at a non-cyclotomic angle. Along the boundary of the limiting expanding region, the limit margin is at most about $0.98$--$0.99$ except near the following \emph{degenerate directions}:
+\begin{enumerate}
+\item[(D1)] $\phi_t$ has a root at $\pm1$, i.e.\ $f(\pm1)=o(q)$;
+\item[(D2)] four roots of $f$ tend to the unit circle and one to infinity (the corner $|a_4|\approx q$);
+\item[(D3)] in the reduced problem of Section~\ref{sec:redlem}, two roots tend to infinity and three to the unit circle.
+\end{enumerate}
+In all three the covering margin tends to $1$. We first observed this numerically, and then explained it, by an exact identity in each case.
+
+\paragraph{Status of the generic region.} The box decomposition of the generic region for $q\ge13$ closes all but $0.03\%$ of the volume of the reduced parameter space of Section~\ref{sec:redlem}. Every remaining box touches one of (D1)--(D3); whether each lies inside the neighbourhoods treated below still has to be checked (Section~\ref{sec:status}).
+
+\section{The strata $f(\pm1)=O(1)$: a reduction lemma}\label{sec:redlem}
+\begin{lemma}\label{lem:red}
+Let $f$ be monic of degree $d$ with $f(0)=sq$, $c=f(1)$ and $k=sc\ge1$. Put $h=(f-c)/(x-1)$ and let $g'\in\Z[x]$ with $g'(0)=1$, $g'(1)\ge1$. For $n>\deg g'+d-1$ let $G=g'\cdot(1+x+\dots+x^{n-1})$. Then
+\[ Gf = x^n\,g'h-g'h+c\,G. \]
+The two copies of $g'h$ occupy disjoint ranges of degrees, the constant term of $Gf$ is $sq$, and the coefficient of $x^n$ equals $s(k\,g'(1)-q)$. Every other coefficient $e_j$ satisfies $|e_j|\le|(g'h)_{j'}|+k\|g'\|_1$ for the appropriate index $j'$. In particular, $f$ has HRP if $k\,g'(1)\le 2q-1$ and every coefficient $(g'h)_j$ with $j\ge1$ satisfies $|(g'h)_j|\le q-1-k\|g'\|_1$.
+\end{lemma}
+\begin{proof}
+From $f=(x-1)h+c$ we get $Gf=g'(x^n-1)h+cG$. Since $\deg(g'h)<n$, the terms $x^ng'h$ and $-g'h$ occupy disjoint ranges of degrees. The constant term is $-g'(0)h(0)+c\,G(0)=-(c-sq)+c=sq$. The coefficient of $x^n$ is $g'(0)h(0)+c\,G_n=(c-sq)+c\,(g'(1)-1)=s(k g'(1)-q)$. The remaining bounds follow from $|G_j|\le\|g'\|_1$.
+\end{proof}
+By $x\mapsto-x$ the same applies to $f(-1)=O(1)$, with $G=g'\cdot(1-x+x^2-\dots)$. The lemma replaces a codimension-one degeneration by a quartic problem in $h=x^4+b_3x^3+b_2x^2+b_1x+s(k-q)$. We parametrise it by $u=b/q$ and $\kappa=k/q\in(0,1/4]$, so that all $k\le q/4$ are treated at once, and impose that \emph{both} $h$ and $f$ are expanding. Without the second condition there are spurious real solutions $h\approx(x-1)^3(x-q)$ for which $f$ has a root inside the unit circle. Two cases occur.
+\begin{itemize}
+\item \emph{Case A ($h$ expanding):} the multipliers $g'(1+x+\dots+x^{n-1})$ with $g'\in\widehat G_4\cup\widehat G_5$ and $n\le9$ close all but $0.03\%$ of the $(u,\kappa)$-volume. The rest lies along direction (D3), treated in Section~\ref{sec:A5}, or along a root of $h$ tending to $\pm1$, where the lemma is applied a second time.
+\item \emph{Case B ($h$ not expanding):} $1.96\%$ of the volume remains after the first run. This is the same kind of problem and has not yet been finished.
+\end{itemize}
+\section{The corner $|a_4|\approx q$: four roots near the unit circle}\label{sec:corner}
+By symmetry we take $s=1$. Write $f=(x-\beta)P$, where $\beta\approx-a_4$ is the large root and $P=x^4+p_3x^3+p_2x^2+p_1x+p_0$ collects the four small roots. Since $f(0)=q$ we have $p_0=q/|\beta|>1$.
+
+\begin{lemma}[corner identity]\label{lem:corner}
+Put $m=q-a_4\in\Z$ and $\Lambda=q-|\beta|$. Then $f=xP+(q/p_0)P$ and $\Lambda=m+p_3=q(1-1/p_0)>0$. For a monic multiplier $g$ of degree $n$ with second coefficient $c=g_{n-1}$, the coefficient of $x^{n+4}$ in $gf$ is $a_4+c$, so the condition on it is $c\le m-1$, a purely integral condition. In the limit $q\to\infty$, with $m$ fixed, the coefficient of $x^{n+3}$ divided by $q$ tends to $c+p_3$.
+\end{lemma}
+
+Hence on the slice $m=\text{const}$ the problem tends, as $q\to\infty$, to the compact family $\mathcal K=\{(x^2-2\cos a\,x+1)(x^2-2\cos b\,x+1)\}$ with the constraint $p_3\ge-m$. On \emph{non-tightest} slices ($m\ge\lfloor-p_3\rfloor+2$) one may choose $c\in\{\lfloor -p_3\rfloor,\lfloor -p_3\rfloor+1\}$. A $401\times401$ grid check on $\mathcal K$ shows a strict margin everywhere except at roots $\pm1$ (direction (D1)) and at $\Phi_4^2$. On the \emph{tightest} slice $m=\lfloor-p_3\rfloor+1$, i.e.\ $\Lambda\in(0,1)$, we get $c+p_3=\Lambda-1$, so the margin tends to $1$ as $\Lambda\to0$.
+
+\begin{lemma}[Kronecker reduction]\label{lem:K}
+There are $\Lambda_0>0$ and $Q_0$ such that if $q\ge Q_0$, $f$ is expanding and $0<\Lambda<\Lambda_0$, then:
+\begin{enumerate}
+\item there is a monic reciprocal $Q\in\Z[x]$ of degree $4$ with all roots on the unit circle, hence a product of cyclotomic polynomials, such that $\|P-Q\|_\infty=O(\Lambda)$;
+\item $\Lambda q=j+O(\Lambda)$ with $j=a_1+mq-1\in\Z_{\ge1}$; in particular $\Lambda\ge1/(q+C)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Sketch]
+The product of the moduli of the four small roots is $p_0=1+\Lambda/q+O(q^{-2})$, and each modulus exceeds $1$. So every small root lies within $\Lambda/q+O(q^{-2})$ of the unit circle. Projecting the roots radially onto the circle gives a real reciprocal $\hat P$ with $\|P-\hat P\|=O(\Lambda/q)$.
+
+From $a_i=p_{i-1}+(q-\Lambda)p_i$ we obtain:
+\begin{itemize}
+\item $p_3=-m+\Lambda$;
+\item $p_1=(a_1-1)/q+O(\Lambda/q)$;
+\item $p_1=p_3p_0+O(\Lambda/q)$, by reciprocity of $\hat P$.
+\end{itemize}
+Together these give $\Lambda q=a_1+mq-1+O(\Lambda)$. The value $j=0$ is impossible for large $q$, since then $\Lambda q=O(\Lambda)$. Likewise $p_2$ lies within $O(\Lambda)$ of an integer.
+
+Write $\hat P=x^2\hat R(x+1/x)$. The roots of $\hat R$ lie in $[-2,2]$. Let $R$ be the integer quadratic obtained by rounding. If $R$ had a root off $[-2,2]$, then that root would have imaginary part $\ge1/2$, or $R(\pm2)$ would be a nonzero integer; either way the root would be bounded away from $[-2,2]$, which is impossible for small $\Lambda$. Hence $Q=x^2R(x+1/x)$ has all its roots on the circle, and Kronecker's theorem shows that $Q$ is a product of cyclotomic polynomials.
+\end{proof}
+The proof above is qualitative; explicit values of $\Lambda_0$, $C$ and $Q_0$ have not yet been computed (Section~\ref{sec:status}).
+On about $8{,}200$ tightest-slice samples, rounding the coefficients of $P$ always produced one of the cyclotomic products listed below, and $\Lambda q$ clustered at integers $\ge1$. Excluding those with a root $\pm1$, which belong to direction (D1), the possible limits $Q$ are:
+\begin{itemize}
+\item \emph{simple roots:} $\Phi_5,\Phi_8,\Phi_{10},\Phi_{12},\Phi_3\Phi_4,\Phi_3\Phi_6,\Phi_4\Phi_6$;
+\item \emph{double roots:} $\Phi_3^2,\Phi_4^2,\Phi_6^2$.
+\end{itemize}
+In particular, double roots at non-cyclotomic angles such as $\cos\theta=\pm\frac14,\pm\frac34$, which looked dangerous in the limit, cannot occur on the tightest slice. On the other slices they have margin $\le0.5$.
+
+\subsection{Local coordinates at a cyclotomic point}\label{sec:A3}
+Near $Q$ write $f=(x+q)Q+E$ with $E=e_4x^4+\dots+e_1x$, $e_i\in\Z$, $|e_i|\le q/50$ and $q\ge1000$. In each of the cases below, ``$g$ works'' reduces to linear inequalities in the $e_i$ that do not depend on $q$, and expansiveness is expressed through the Hurwitz conditions.
+
+\paragraph{Simple-root points.} We split according to $e_4\le-1$, $e_4=0$ and $e_4\ge1$; in the case $e_4=0$ we split further on the sign of $e_3-e_1$. Then a single multiplier per case works (Table~\ref{tab:simple}). When $e_4\ge1$ the polynomial is not expanding. All $219$ queries are UNSAT in z3; $179$ of them have also been confirmed by cvc5.
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+$Q$ & $e_4\le-1$ & $e_4=0$\\\midrule
+$\Phi_{10}$ & $x+1$ & $x^2-1$\\
+$\Phi_3\Phi_6$ & $x^2-1$ & $x-1$\\
+$\Phi_{12}$ & $x^2+1$ & $x^3-x^2+x-1$\\
+$\Phi_4\Phi_6$ & $g_-$ & $x^2-1$\\
+$\Phi_8$ & $1$ & $x-1$\\
+$\Phi_3\Phi_4$ & $g_+$ & $x^4-2x^3+x^2+x-1$\\
+$\Phi_5$ & $x-1$ & $(x-1)^2$\\\bottomrule
+\end{tabular}
+\caption{Multipliers at the simple cyclotomic points. Here $g_\mp=(x\mp1)(x\pm1)(x^2\pm x+1)(x^4-x^2+1)$.}\label{tab:simple}
+\end{table}
+
+\paragraph{The point $\Phi_4^2$.} Write $f=(x+q)(x^2+1)^2+E$ with $E=-mx^4+e_3x^3-u_2x^2+e_1x$, and set $A=\operatorname{Re}f(i)=u_2-m$ and $B=\operatorname{Im}f(i)=e_1-e_3$.
+\begin{lemma}\label{lem:Phi4}
+In the neighbourhood above:
+\begin{enumerate}
+\item If $A\ge1$ and $a_4\le q-1$, then $x^2-1$ works. Its conditions are exactly $m\ge1$, $A\ge1$, $u_2\ge1$, together with three non-tight coefficient bounds.
+\item If $A\le0$ and $f$ is expanding, then $m\ge2$; $e_3$ has the sign of $B$ when $B\ne0$; and $|e_3|\ge2|A|+|B|+1$. Consequently $g_-$ works if $e_3<0$, and $g_+$ works if $e_3>0$. Each of the nine tight conditions of $g_\mp f$ is a linear consequence of these inequalities.
+\end{enumerate}
+\end{lemma}
+Part (1) is exact. Part (2) was proved by about $90$ z3 queries over integer case splits of $(A,B)$. A local expansion of the roots near $i$ gives a direct proof of the bounded-deviation case and explains why expansiveness forces $B=0$, $A\ge1$ when the deviations are $O(1)$.
+
+\paragraph{The point $\Phi_3^2$.} Write $f(\omega)=X+Y\omega$ with $\omega=e^{2\pi i/3}$. We split on the signs of $X$ and $Y$; one multiplier per class works (Table~\ref{tab:phi3}). Each tight condition was proved separately in z3, after adding a short chain of auxiliary two-variable inequalities that were found by sampling and proved first.
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}ll@{}}\toprule
+class & multiplier\\\midrule
+$X\le-1,Y=0$; $X=0,Y\ge1$; $(-,+)$ & $(x-1)(x^2-x+1)$\\
+$X=0,Y\le-1$; $X\ge1,Y=0$; $(+,-)$ & $x-1$\\
+$(+,+)$, including $X=Y$ & $(x-1)^2(x+1)(x^2-x+1)$\\
+$(-,-)$, $X\le Y$ & $x-1$ or $(x-1)(x^2-x+1)$\\
+$(-,-)$, $X>Y$ & $g_+$\\\bottomrule
+\end{tabular}
+\caption{Multipliers at $\Phi_3^2$.}\label{tab:phi3}
+\end{table}
+
+\paragraph{The point $\Phi_6^2$: a unit-circle argument lemma.} Write
+\[ f=\Phi_6R+xL,\qquad R=(x+q)\Phi_6+ux^2+vx,\qquad L=S-Xx, \]
+with integers $u,v,S,X$ (and $Y=S-X$). Put $c=\cos\theta$ and $\varepsilon=2c-1\in[-3,1]$. Since $\Phi_6(e^{i\theta})=e^{i\theta}\varepsilon$, we get
+\[ f(e^{i\theta})=e^{2i\theta}h(\theta),\qquad h=\varepsilon^2(q+e^{i\theta})+\varepsilon(v+ue^{i\theta})+Se^{-i\theta}-X, \]
+and therefore
+\[ \operatorname{Im}h=\sin\theta\,(\varepsilon^2+u\varepsilon-S),\qquad \operatorname{Re}h\big|_{\varepsilon^2+u\varepsilon=S}=qS+Y+\varepsilon(v-qu+S). \]
+\begin{lemma}\label{lem:arg}
+If $f$ is expanding, there is $\theta\in(0,\pi)$ with $\operatorname{Im}h(\theta)=0$ and $\operatorname{Re}h(\theta)<0$.
+\end{lemma}
+\begin{proof}
+$f$ has no zero in the closed unit disc, so the winding number of $f(e^{i\theta})$ is $0$ and that of $h$ is $-2$. Since $h(2\pi-\theta)=\overline{h(\theta)}$, the argument of $h$ changes by $-2\pi$ on $[0,\pi]$. Both $h(0)$ and $h(\pi)$ are positive in the neighbourhood. If $h$ never met the negative real axis on $(0,\pi)$, its argument would stay in $(-\pi,\pi)$ and its total change would be $0$.
+\end{proof}
+Substituting the crossing point $\varepsilon_-=-2S/(|u|+\sqrt{u^2+4S})$ gives
+\[ v>\frac{qS}{|u|+\sqrt S}+\frac{Y|u|}{S}-S\qquad(S>0). \]
+From this, the inequality $u\le0$ (proved by z3) and integrality, we obtain $v\ge0$ and $S+v\ge0$ in the region $X\ge1$, $Y\ge0$, and $v\ge Y+|X|+1$ in the region $X\le-1$, $Y\ge1$, $d_4\ge0$. These are exactly the tight conditions of the multipliers $x^4+x^3-x-1$ and $g_-$ used there. When $S\le0$ there is no negative crossing, so $f$ is not expanding. The identities were checked symbolically, and $1{,}512$ random expanding samples satisfy all the derived bounds. The remaining four classes at $\Phi_6^2$ were proved in z3 as for $\Phi_3^2$.
+\begin{remark}
+The same identity $f(e^{i\theta})=e^{2i\theta}h(\theta)$, with $\operatorname{Im}h$ quadratic in $\cos\theta$, holds at every $\Phi_k^2$. We expect that the z3 arguments at $\Phi_3^2$ and $\Phi_4^2$ can be replaced by a few lines of the same kind.
+\end{remark}
+\section{Two large roots: an integrality bound}\label{sec:A5}
+Along direction (D3) the reduced problem of Section~\ref{sec:redlem} has $\kappa=k/q\to0$, and $f$ has two large roots. The covering margin behaves like $1-0.32/R$, where $R$ is the modulus of the second-largest root, independently of the angles of the small roots. In this regime
+\[ f=q\,(wx^2+Px+\tau)\,C(x),\qquad C=(x-1-a)(x^2-2\rho c\,x+\rho^2), \]
+with $w=1/q$, $a>0$, $\rho>1$, $c=\cos\theta$ and $\tau(1+a)\rho^2=-s$. In these coordinates expansiveness is automatic as soon as $|\tau|>|P|+w$. Put $D=g\cdot C$ for a multiplier $g$ of degree $n$. Then the $m$-th coefficient of $gf/q$ is $\tau D_m+PD_{m-1}+wD_{m-2}$. In the limit this equals $-s\,(gC_0)_m$, where $C_0=(x-1)(x^2-2cx+1)$. The only coefficient that is automatically tight is $m=n+3$, where the coefficient equals $\tau+PD_{n+2}+wD_{n+1}$ and its margin is $1-|\tau|\approx a+2(\rho-1)$.
+
+\begin{lemma}[integrality bound]\label{lem:K2}
+Since $f(1)=sk$ with $k\ge1$, we have
+\[ q\,a\,|w+P+\tau|\,(1-2\rho c+\rho^2)=k\ge1. \]
+In particular $1-|\tau|\ge a\gtrsim1/(2q(1-c))$.
+\end{lemma}
+\begin{proof}
+$f(1)=q(w+P+\tau)C(1)$ and $C(1)=-a(1-2\rho c+\rho^2)$.
+\end{proof}
+Numerically, the minimum of $q(1-1/|C(0)|)$ over about $7{,}700$ integer examples ($10^3\le q\le10^6$) matches $1/(2(1-c))$ in every bin of $c$ and does not depend on $q$. Similarly, $f(-1)\ne0$ gives
+\[ |w-P+\tau|\,(2+a)\,(1+2\rho c+\rho^2)\ge w, \]
+which we need at $c\to-1$.
+
+\paragraph{Limit table.} For each sign $s$ and each sign of $P$, a multiplier $g$ of degree $n$ works in the limit at angle $c$ if:
+\begin{enumerate}
+\item the coefficients $1,\dots,n+2$ of $gC_0$ lie in $(-1,1)$;
+\item $D_{n+2}$ has the sign that makes $PD_{n+2}$ help the tight coefficient;
+\item $D_{n+1}>-1/(2(1-c))$ when $s=1$, and $D_{n+1}<1/(2(1-c))$ when $s=-1$.
+\end{enumerate}
+Condition (3) is where Lemma~\ref{lem:K2} enters. Without it, the case $s=-1$ fails for $c\in(-0.31,0)$. Ten simple multipliers cover $c\in(-1,1)$ in all four cases: $1$, $x\pm1$, $x^2+1$, $x^2-x+1$, $x^2-1$, $(x+1)^2$, $(x+1)(x^2+x+1)$, $x^4-x^3+2x^2-x+1$ and $x^6+3x^5+5x^4+6x^3+5x^2+3x+1$.
+
+\paragraph{Rigorous verification at generic angles.} On boxes
+\[ a\in[0,\eta],\quad \rho\in[1,1+\eta],\quad c\in[c_1,c_2],\quad \pm P\in[0,\varepsilon],\quad w\in[0,10^{-3}] \]
+we verify with interval arithmetic that the non-tight coefficients have modulus $<1$. For the tight coefficient, taking $s=1$, we check $PD_{n+2}\ge0$, and then either $D_{n+1}\ge0$ or
+\[ (1+a)\rho^2\,|\tau+P+w|\,(1-2\rho c+\rho^2)\,|D_{n+1}|<1. \]
+This last inequality comes from Lemma~\ref{lem:K2}. The factor $a$ cancels, so the boxes may extend to $a=0$. With bisection up to depth $12$ and $\eta=\varepsilon\in\{0.02,0.005\}$, all of $c\in[-0.95,0.95]$ is proved except windows of width $0.0125$ around $c=-\frac12,0,\frac12$.
+
+\paragraph{Cyclotomic angles.} At $c\in\{-1,-\frac12,0,\frac12,1\}$ the cubic $C_0$ is a product of cyclotomic polynomials. An exhaustive search over monic multipliers of degree $\le7$ with coefficients in $[-2,2]$ shows that no single multiplier satisfies the limit conditions on both sides of $c=-\frac12$, $0$ or $\frac12$, so a switch between multipliers is unavoidable there. We proceed in two steps:
+\begin{itemize}
+\item a base multiplier $g_0$ is used where its tight coefficient is not violated;
+\item a neighbouring multiplier $g_1=g_0(x\pm1)$ or $g_0/(x+1)$ is used on the complementary half, where
+\[ |P|\,|D_{n+2}|\ge(1+\tau)+w|D_{n+1}|. \]
+\end{itemize}
+Of the $424$ coefficient conditions generated in this way, $378$ are UNSAT in z3. The others are unknown, with one exception: a sat answer for an alternative multiplier, which is not needed because $x+1$ covers that direction. All unknown conditions come from the complementary halves, and they have a common form: $D'_m=D_{m-1}-\sigma D_m$, combined with the inequality above, bounds each coefficient of $g_1f$. Two of them, at $c=-\frac12$ with $g_1=x-1$, are proved by hand. The endpoints $c=\pm1$ also use the bound from $f(-1)\ne0$; about $1.16\times10^5$ samples near them are all covered.
+
+\section{Status of the degree-five argument}\label{sec:status}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.5\textwidth}@{}}\toprule
+part & status\\\midrule
+$q\le12$ & complete; certificates for $q\le8$ kernel-checked in Lean\\
+generic region, $q\ge13$ & z3 and interval arithmetic; $0.03\%$ of the reduced volume left, all touching (D1)--(D3)\\
+(D1), reduction lemma & lemma proved; Case A done up to (D3); Case B $1.96\%$ open\\
+(D2), Kronecker reduction & proof sketched; explicit constants missing\\
+(D2), simple cyclotomic points & complete (z3; $179/219$ confirmed by cvc5)\\
+(D2), $\Phi_4^2$, $\Phi_3^2$ & complete (z3)\\
+(D2), $\Phi_6^2$ & complete (argument lemma by hand, plus z3)\\
+(D3), generic angles & complete (interval arithmetic)\\
+(D3), $c=-\frac12,0,\frac12$ & $378/424$ conditions in z3; the rest reduced to one switching estimate, of which $2$ instances are proved by hand\\
+(D3), $c=\pm1$ & sampling only\\
+gluing of neighbourhoods & to be checked\\
+independent re-check of $d=4$ & pending (cvc5 too slow on disjunctions)\\\bottomrule
+\end{tabular}
+\caption{What is proved for $d=5$.}\label{tab:status}
+\end{table}
+
+\section{Formal verification in Lean}\label{sec:lean}
+The accompanying Lean~4 development (Lean 4.33, Mathlib~\cite{mathlib} v4.33.0) contains no \texttt{sorry} and uses no \texttt{native\_decide}. \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It contains:
+\begin{enumerate}
+\item \emph{A list model and a verified checker.}
+\begin{itemize}
+\item Polynomials are lists of integers; \texttt{pmul} is list multiplication.
+\item A map $\texttt{toPoly}:\texttt{List}\,\Z\to\Z[X]$ satisfies $\texttt{toPoly}(\texttt{pmul}\,p\,q)=\texttt{toPoly}\,p\cdot\texttt{toPoly}\,q$.
+\item A Boolean certificate checker is proved sound. Theorem \texttt{HasHRP.toM} turns every accepted certificate into the statement that $\texttt{toPoly}\,f$ has HRP, phrased with Mathlib's \texttt{Monic}, \texttt{natDegree} and \texttt{coeff}.
+\end{itemize}
+\item \emph{Certificates.} $116$ quartics with $q=3$ and $57{,}718$ quintics with $3\le q\le8$. Each block of $100$ certificates is checked by \texttt{decide +kernel}, i.e.\ by the Lean kernel itself, without trusting the compiler.
+\item \emph{Coefficient bound} (\texttt{coeff\_bound\_of\_expanding\_int}): if $f\in\Z[X]$ is monic and all its complex roots have modulus $>1$, then $|\coef_n f|\le\binom{\deg f}{n}|f(0)|$. The proof shows that the Mahler measure of such an $f$ equals $|f(0)|$, then applies Mathlib's coefficient bound in terms of the Mahler measure. This is the bound of Section~\ref{sec:red} that makes the search space for fixed $q$ finite.
+\item \emph{Reduction lemma} (Lemma~\ref{lem:red}): the identity $Gf=X^ng'h-g'h+cG$, the constant term of $Gf$, and the bound $|e_j|\le|(X^ng'h)_j-(g'h)_j|+|c|\,\|g'\|_1$.
+\item \emph{Identities} used in Sections~\ref{sec:corner} and~\ref{sec:A5}:
+\begin{itemize}
+\item $f(z)=z^2h$ at $\Phi_6^2$, the identity behind Lemma~\ref{lem:arg};
+\item the evaluation $f(1)$ in Lemma~\ref{lem:K2};
+\item the corner identity of Lemma~\ref{lem:corner}.
+\end{itemize}
+\end{enumerate}
+\emph{Not} formalised:
+\begin{itemize}
+\item the completeness of the enumeration for small $q$, which would need a verified test for expansiveness;
+\item the topological theorem of Kirat--Lau--Rao;
+\item the SMT and interval-arithmetic parts.
+\end{itemize}
+The latter are reproducible with the scripts listed in the data availability statement.
+
+\section*{Data availability statement}
+The supplementary material contains:
+\begin{itemize}
+\item the multiplier sets \texttt{G\_d3.json}, \texttt{G\_d4.json} and \texttt{G\_d5f.json};
+\item all certificates for $q\le8$, and the exceptional cases for $9\le q\le12$;
+\item the Python, z3 and \texttt{mpmath} scripts for the box decomposition, the local analyses and the interval proofs;
+\item the Lean project, which builds with \texttt{lake build}.
+\end{itemize}
+All of it is available at \url{https://github.com/zbq610610/hrp-quintics}.
+
+\section*{Disclosure statement}
+The author reports there are no competing interests to declare.
+
+\section*{Funding}
+No funding was received for this work.
+
+\section*{Declaration on the use of generative AI}
+The author used Claude Opus~5.5 (Anthropic; model identifier \texttt{claude-opus-5-5}), accessed through Claude Code in December 2026, as a research assistant. It was used to write and run the search, SMT and interval-arithmetic scripts; to draft and debug the Lean~4 formalisation; to propose and check proof steps; to search the literature; and to draft the text of this paper. The author directed the project, reviewed the arguments and the text, and takes full responsibility for the content. Every result stated as proved rests either on an argument given in the paper or on a machine check that can be reproduced from the supplementary material (Sections~\ref{sec:alg} and~\ref{sec:lean}). In particular, all Lean statements are checked by the Lean kernel. No AI tool is listed as an author.
+
+\section{Open problems}
+\begin{enumerate}
+\item Finish the items of Table~\ref{tab:status}, in particular the switching estimate at cyclotomic angles in direction (D3) and Case B of the reduction lemma.
+\item Replace all SMT steps by short arguments of the kind in Lemma~\ref{lem:arg}, or by certificates that can be checked independently.
+\item Prove Conjecture~\ref{conj:fin} for $d=5$. Is the set of degenerate directions always governed by cyclotomic polynomials in higher degree?
+\item How does $|G_d|$ grow with $d$?
+\end{enumerate}
+\appendix
+\section{The multiplier set $G_5$}\label{app:G5}
+Up to $x\mapsto(-1)^{\deg g}g(-x)$; coefficients in the supplementary file \texttt{G\_d5f.json}.
+\begin{longtable}{@{}rl@{}}\toprule
+1 & $1$ \\
+2 & $x - 1$ \\
+3 & $\left(x - 1\right)^{2}$ \\
+4 & $x^{2} - x - 1$ \\
+5 & $x^{2} - x + 1$ \\
+6 & $\left(x - 1\right) \left(x + 1\right)$ \\
+7 & $x^{2} + 1$ \\
+8 & $\left(x - 1\right) \left(x^{2} - x + 1\right)$ \\
+9 & $\left(x - 1\right)^{2} \left(x + 1\right)$ \\
+10 & $x^{3} - x^{2} + 1$ \\
+11 & $\left(x - 1\right) \left(x^{2} + 1\right)$ \\
+12 & $x^{3} - x - 1$ \\
+13 & $\left(x - 1\right)^{2} \left(x^{2} - x + 1\right)$ \\
+14 & $\left(x - 1\right) \left(x^{3} - x^{2} + 1\right)$ \\
+15 & $\left(x - 1\right)^{2} \left(x^{2} + 1\right)$ \\
+16 & $\left(x - 1\right) \left(x + 1\right) \left(x^{2} - x + 1\right)$ \\
+17 & $x^{4} - x^{3} + x^{2} - x + 1$ \\
+18 & $\left(x^{2} + 1\right) \left(x^{2} - x + 1\right)$ \\
+19 & $\left(x - 1\right) \left(x^{2} - x + 1\right)^{2}$ \\
+20 & $\left(x - 1\right)^{2} \left(x + 1\right) \left(x^{2} - x + 1\right)$ \\
+21 & $\left(x - 1\right) \left(x^{4} - x^{3} + x^{2} - x + 1\right)$ \\
+22 & $\left(x^{2} - x + 1\right) \left(x^{3} - x^{2} + 1\right)$ \\
+23 & $\left(x - 1\right) \left(x^{2} + 1\right) \left(x^{2} - x + 1\right)$ \\
+24 & $x^{5} - x^{4} - x^{3} + x^{2} - 1$ \\
+25 & $\left(x - 1\right) \left(x^{4} - x^{2} + 1\right)$ \\
+26 & $\left(x - 1\right) \left(x + 1\right) \left(x^{3} - x^{2} + 1\right)$ \\
+27 & $x^{5} - x^{3} - x^{2} + x + 1$ \\
+28 & $\left(x - 1\right)^{2} \left(x^{2} + 1\right) \left(x^{2} - x + 1\right)$ \\
+29 & $\left(x - 1\right)^{2} \left(x + 1\right)^{2} \left(x^{2} - x + 1\right)$ \\
+30 & $\left(x - 1\right) \left(x^{5} - x^{3} + x^{2} + x - 1\right)$ \\
+31 & $x^{6} - x^{5} - x^{4} + 2 x^{3} - x + 1$ \\
+32 & $\left(x - 1\right) \left(x^{2} - x + 1\right) \left(x^{4} - x^{3} + x^{2} - x + 1\right)$ \\
+33 & $\left(x - 1\right) \left(x^{2} - x + 1\right) \left(x^{4} - x^{3} + 2 x^{2} - 2 x + 1\right)$ \\
+34 & $\left(x - 1\right) \left(x^{2} + 1\right) \left(x^{2} - x + 1\right)^{2}$ \\
+35 & $\left(x - 1\right) \left(x^{2} + 1\right) \left(x^{4} - x^{3} + x^{2} - x + 1\right)$ \\
+36 & $\left(x - 1\right) \left(x + 1\right) \left(x^{2} - x + 1\right) \left(x^{4} - x^{2} + 1\right)$ \\
+37 & $\left(x - 1\right)^{3} \left(x + 1\right) \left(x^{2} + 1\right) \left(x^{2} - x + 1\right)$ \\
+38 & $\left(x - 1\right) \left(x^{2} + 1\right) \left(x^{2} - x + 1\right) \left(x^{5} - x^{4} + x^{2} - x + 1\right)$ \\
+39 & $\left(x - 1\right) \left(x^{2} + 1\right) \left(x^{2} - x + 1\right) \left(x^{5} - x^{4} + x^{3} - x + 1\right)$ \\
+40 & $\left(x - 1\right)^{3} \left(x^{2} + 1\right) \left(x^{2} - x + 1\right)^{2} \left(x^{2} + x + 1\right)$ \\
+41 & $\left(x - 1\right)^{4} \left(x + 1\right) \left(x^{2} + 1\right) \left(x^{2} - x + 1\right)$ \\
+42 & $\left(x - 1\right)^{2} \left(x + 1\right) \left(x^{2} - x + 1\right) \left(x^{4} - x^{2} + 1\right)$ \\
+43 & $\left(x - 1\right) \left(x^{2} - x + 1\right) \left(x^{7} - x^{6} + x^{4} - x^{3} + x^{2} + x - 1\right)$ \\
+44 & $\left(x - 1\right) \left(x + 1\right) \left(x^{2} + x + 1\right) \left(x^{4} - x^{2} + 1\right)$ \\
+\bottomrule\end{longtable}
+
+\begin{thebibliography}{99}
+\bibitem{AG} S.~Akiyama and N.~Gjini, Connectedness of number theoretical tilings, \emph{Discrete Math.\ Theor.\ Comput.\ Sci.} 7 (2005), 269--312.
+\bibitem{ADJ} S.~Akiyama, P.~Drungilas and J.~Jankauskas, Height reducing problem on algebraic integers, \emph{Funct.\ Approx.\ Comment.\ Math.} 47 (2012), 105--119.
+\bibitem{ATZ} S.~Akiyama, J.~M.~Thuswaldner and T.~Za\"imi, Characterisation of the numbers which satisfy the height reducing property, \emph{Indag.\ Math.} 26 (2015), 24--27.
+\bibitem{AZ} S.~Akiyama and T.~Za\"imi, Comments on the height reducing property, \emph{Cent.\ Eur.\ J.\ Math.} 11 (2013), no.~9, 1616--1627.
+\bibitem{Garsia} A.~M.~Garsia, Arithmetic properties of Bernoulli convolutions, \emph{Trans.\ Amer.\ Math.\ Soc.} 102 (1962), 409--432.
+\bibitem{HKL} X.-G.~He, I.~Kirat and K.-S.~Lau, Height reducing property of polynomials and self-affine tiles, \emph{Geom.\ Dedicata} 152 (2011), 153--164.
+\bibitem{KL} I.~Kirat and K.-S.~Lau, On the connectedness of self-affine tiles, \emph{J.\ London Math.\ Soc.} 62 (2000), 291--304.
+\bibitem{KLR} I.~Kirat, K.-S.~Lau and H.~Rao, Expanding polynomials and connectedness of self-affine tiles, \emph{Discrete Comput.\ Geom.} 31 (2004), 275--286.
+\bibitem{Lau} K.-S.~Lau, Self-affine tiles and connectedness, lecture slides, conference \emph{Fractals09}, TU Graz, 2009, \url{https://www.math.tugraz.at/Fractals09/talks/lau.pdf}.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ Certified Programs and Proofs (CPP 2020)}, 367--381.
+\bibitem{z3} L.~de Moura and N.~Bj{\o}rner, Z3: an efficient SMT solver, in \emph{TACAS 2008}, LNCS 4963, 337--340.
+\end{thebibliography}
+\end{document}

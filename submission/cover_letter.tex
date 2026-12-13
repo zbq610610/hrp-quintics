@@ -1,0 +1,37 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\signature{Youyang Shang\\Independent researcher}
+\address{Youyang Shang\\Independent researcher}
+\begin{document}
+\begin{letter}{The Editors\\\emph{Experimental Mathematics}}
+\opening{Dear Editors,}
+
+I am submitting the manuscript \emph{``Finite multiplier sets, cyclotomic degenerations and the height reducing property of expanding polynomials of degree five''} for consideration in \emph{Experimental Mathematics}.
+
+The paper is about a conjecture of Kirat, Lau and Rao. It asserts that every monic expanding integer polynomial $f$ with $|f(0)|=q$ has a multiple of the form $x^k+b_{k-1}x^{k-1}+\dots+b_1x\pm q$ with $|b_i|\le q-1$, the \emph{height reducing property}. The conjecture implies that every self-affine tile with a consecutive collinear digit set is connected. It is known in degree at most four and open from degree five on.
+
+The main contributions are:
+\begin{itemize}
+\item a method that reduces the property in fixed degree to an explicit finite multiplier set, a semi-algebraic covering problem, and a finite list of degenerate directions in which integrality has to be used;
+\item a uniform computer-assisted proof for degrees three and four;
+\item for degree five: an explicit 44-element multiplier set, exhaustive verification for $q\le12$, and integrality lemmas showing that all degenerate directions are governed by cyclotomic polynomials. This proves the covering statement away from these directions and along most of them;
+\item a Lean~4/Mathlib formalisation. The Lean kernel checks the 57{,}834 certificates for $q\le8$, a coefficient bound for expanding polynomials, the reduction lemma and the key algebraic identities.
+\end{itemize}
+
+Degree five is not fully settled. Section~9 of the manuscript lists the cases that remain open. I believe the paper suits \emph{Experimental Mathematics} because the experiments drove the theory. The data first showed where the covering margin tends to one; this led to the integrality lemmas and to a classification of the degenerate directions by cyclotomic polynomials, which explains why finite box decompositions cannot close those directions. All data, scripts and the Lean development are publicly available at \url{https://github.com/zbq610610/hrp-quintics}.
+
+As stated in the manuscript, a generative AI system (Claude Opus~5.5, Anthropic) assisted substantially with the computations, the formalisation and the drafting. I have reviewed the work and take full responsibility for it.
+
+The manuscript is not under consideration elsewhere. There are no competing interests.
+
+% Optional: suggested reviewers (please verify before submitting)
+% - Shigeki Akiyama (University of Tsukuba)
+% - Joerg M. Thuswaldner (Montanuniversitaet Leoben)
+% - Ka-Sing Lau (The Chinese University of Hong Kong)
+
+Thank you for considering this submission.
+
+\closing{Sincerely,}
+\end{letter}
+\end{document}
