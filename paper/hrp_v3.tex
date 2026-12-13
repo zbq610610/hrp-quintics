@@ -10,7 +10,8 @@
 \newcommand{\Z}{\mathbb{Z}}\newcommand{\R}{\mathbb{R}}\newcommand{\C}{\mathbb{C}}
 \newcommand{\coef}{\operatorname{coef}}
 \title[Height reduction for expanding quintics]{Finite multiplier sets, cyclotomic degenerations and the height reducing property of expanding polynomials of degree five}
-\author{DRAFT --- authors TBD}
+\author{Youyang Shang}
+\address{Independent researcher}
 \date{\today}
 \begin{document}
 \begin{abstract}
@@ -27,14 +28,14 @@ Let $f\in\Z[x]$ be monic with $q=|f(0)|\ge2$. We say $f$ has the \emph{height re
 We then say that $g$ \emph{works for} $f$.
 \end{definition}
 
-\begin{theorem}[Kirat--Lau~\cite{KL}; see~\cite{KLR}, Theorem~1.1]
+\begin{theorem}[Kirat--Lau~\cite{KL}, Proposition~5.3; see also~\cite{KLR}, Theorem~1.1]
 If the characteristic polynomial of $A$ has HRP, then $T(A,D)$ is connected for every CC digit set $D$.
 \end{theorem}
 
 \begin{conjecture}[\cite{KLR,Lau}]\label{conj}
 Every monic expanding $f\in\Z[x]$ has HRP.
 \end{conjecture}
-Garsia~\cite{Garsia} proved the analogous statement with the weaker bound $|b_i|\le q$. Kirat, Lau and Rao proved Conjecture~\ref{conj} for $d\le3$~\cite{KLR}, and Akiyama and Gjini for $d=4$~\cite{AG}. He, Kirat and Lau~\cite{HKL} proved a weaker property for all expanding $f$, in which the leading coefficient of $gf$ is only required to lie in $[1,q-1]$. Beyond degree $4$ the conjecture is stated as open in~\cite{KLR,Lau}, and we found no later work settling it. A different ``height reducing property'', asking only for \emph{some} finite digit set $F$ with $\Z[\alpha]=F[\alpha]$, has been characterised completely~\cite{AZ,ATZ}; see also~\cite{ADJ}. That property does not control the leading coefficient or the bound $q-1$, so it does not settle Conjecture~\ref{conj}.
+Garsia~\cite{Garsia} proved the analogous statement with the weaker bound $|b_i|\le q$. Kirat, Lau and Rao proved Conjecture~\ref{conj} for $d\le3$~\cite{KLR}, and Akiyama and Gjini for $d=4$~\cite{AG}. He, Kirat and Lau~\cite{HKL} proved a weaker property for all expanding $f$, in which the leading coefficient of $gf$ is only required to lie in $[1,q-1]$. Beyond degree $4$ the conjecture is stated as open in~\cite{KLR} and in~\cite{Lau}, and we found no later work settling it. A different ``height reducing property'', asking only for \emph{some} finite digit set $F$ with $\Z[\alpha]=F[\alpha]$, has been characterised completely~\cite{AZ,ATZ}; see also~\cite{ADJ}. That property does not control the leading coefficient or the bound $q-1$, so it does not settle Conjecture~\ref{conj}.
 
 \subsection*{Main results}
 Write $\widehat G=G\cup\{(-1)^{\deg g}g(-x):g\in G\}$; since $f(x)\mapsto(-1)^d f(-x)$ preserves expansiveness, $|f(0)|$ and HRP, it suffices to treat $G$ up to this symmetry.
@@ -192,7 +193,7 @@ Together these give $\Lambda q=a_1+mq-1+O(\Lambda)$. The value $j=0$ is impossib
 
 Write $\hat P=x^2\hat R(x+1/x)$. The roots of $\hat R$ lie in $[-2,2]$. Let $R$ be the integer quadratic obtained by rounding. If $R$ had a root off $[-2,2]$, then that root would have imaginary part $\ge1/2$, or $R(\pm2)$ would be a nonzero integer; either way the root would be bounded away from $[-2,2]$, which is impossible for small $\Lambda$. Hence $Q=x^2R(x+1/x)$ has all its roots on the circle, and Kronecker's theorem shows that $Q$ is a product of cyclotomic polynomials.
 \end{proof}
-% TODO: explicit constants Lambda_0, C, Q_0.
+The proof above is qualitative; explicit values of $\Lambda_0$, $C$ and $Q_0$ have not yet been computed (Section~\ref{sec:status}).
 On about $8{,}200$ tightest-slice samples, rounding the coefficients of $P$ always produced one of the cyclotomic products listed below, and $\Lambda q$ clustered at integers $\ge1$. Excluding those with a root $\pm1$, which belong to direction (D1), the possible limits $Q$ are:
 \begin{itemize}
 \item \emph{simple roots:} $\Phi_5,\Phi_8,\Phi_{10},\Phi_{12},\Phi_3\Phi_4,\Phi_3\Phi_6,\Phi_4\Phi_6$;
@@ -353,10 +354,10 @@ The supplementary material contains:
 \item the Python, z3 and \texttt{mpmath} scripts for the box decomposition, the local analyses and the interval proofs;
 \item the Lean project, which builds with \texttt{lake build}.
 \end{itemize}
-% TODO: insert repository URL / DOI.
+All of it is available at \url{https://github.com/zbq610610/hrp-quintics}.
 
 \section*{Acknowledgements}
-% TODO: authors to complete, including a statement on the use of AI tools in the computations, the proofs and the writing, as required by the target venue.
+The computations, the Lean formalisation and the drafting of this paper were carried out with substantial assistance from an AI system (Claude, Anthropic). The author directed the project and is responsible for its content. All claims marked as proved rest either on the arguments given in the text or on the machine checks described in Sections~\ref{sec:alg} and~\ref{sec:lean}, which are reproducible from the supplementary material.
 
 \section{Open problems}
 \begin{enumerate}
@@ -419,12 +420,12 @@ Up to $x\mapsto(-1)^{\deg g}g(-x)$; coefficients in the supplementary file \text
 \bibitem{AG} S.~Akiyama and N.~Gjini, Connectedness of number theoretical tilings, \emph{Discrete Math.\ Theor.\ Comput.\ Sci.} 7 (2005), 269--312.
 \bibitem{ADJ} S.~Akiyama, P.~Drungilas and J.~Jankauskas, Height reducing problem on algebraic integers, \emph{Funct.\ Approx.\ Comment.\ Math.} 47 (2012), 105--119.
 \bibitem{ATZ} S.~Akiyama, J.~M.~Thuswaldner and T.~Za\"imi, Characterisation of the numbers which satisfy the height reducing property, \emph{Indag.\ Math.} 26 (2015), 24--27.
-\bibitem{AZ} S.~Akiyama and T.~Za\"imi, Comments on the height reducing property, \emph{Cent.\ Eur.\ J.\ Math.} 11 (2013), 1616--1627. % TODO: confirm page range
+\bibitem{AZ} S.~Akiyama and T.~Za\"imi, Comments on the height reducing property, \emph{Cent.\ Eur.\ J.\ Math.} 11 (2013), no.~9, 1616--1627.
 \bibitem{Garsia} A.~M.~Garsia, Arithmetic properties of Bernoulli convolutions, \emph{Trans.\ Amer.\ Math.\ Soc.} 102 (1962), 409--432.
 \bibitem{HKL} X.-G.~He, I.~Kirat and K.-S.~Lau, Height reducing property of polynomials and self-affine tiles, \emph{Geom.\ Dedicata} 152 (2011), 153--164.
 \bibitem{KL} I.~Kirat and K.-S.~Lau, On the connectedness of self-affine tiles, \emph{J.\ London Math.\ Soc.} 62 (2000), 291--304.
 \bibitem{KLR} I.~Kirat, K.-S.~Lau and H.~Rao, Expanding polynomials and connectedness of self-affine tiles, \emph{Discrete Comput.\ Geom.} 31 (2004), 275--286.
-\bibitem{Lau} K.-S.~Lau, Self-affine tiles and connectedness, lecture at \emph{Fractal Geometry and Stochastics~IV}, Graz, 2009. % TODO: replace by a published survey if available
+\bibitem{Lau} K.-S.~Lau, Self-affine tiles and connectedness, lecture slides, conference \emph{Fractals09}, TU Graz, 2009, \url{https://www.math.tugraz.at/Fractals09/talks/lau.pdf}.
 \bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ Certified Programs and Proofs (CPP 2020)}, 367--381.
 \bibitem{z3} L.~de Moura and N.~Bj{\o}rner, Z3: an efficient SMT solver, in \emph{TACAS 2008}, LNCS 4963, 337--340.
 \end{thebibliography}
