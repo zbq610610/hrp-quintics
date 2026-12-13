@@ -1,5 +1,7 @@
 # Finite multiplier sets and the height reducing property of expanding quintics
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25139842.svg)](https://doi.org/10.5281/zenodo.25139842)
+
 Supplementary material for the paper *Finite multiplier sets, cyclotomic degenerations and the height reducing property of expanding polynomials of degree five* by Youyang Shang (`paper/hrp_v3.pdf`).
 
 ## Contents
